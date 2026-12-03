@@ -1,0 +1,85 @@
+"use strict";
+const { load } = require("./load.js");
+const T = load();
+const QS = T.MODULES.filter(m => m.level === 3).flatMap(m => m.questions);
+let fails = 0, n = 0;
+function ok(q, s) { return T.gradeTranslation(s, q); }
+const NEG = {
+  subj_l3_0: ["Is cheaper to travel alone.", "Travelling alone it is cheaper."],
+  subj_l3_1: ["There is a lot of people on the beach.", "Are a lot of people on the beach."],
+  subj_l3_2: ["Doesn't matter.", "It don't matter."],
+  subj_l3_3: ["Is true that fashion changes very fast.", "It is true that fashion change very fast."],
+  subj_l3_4: ["I like these jeans because are comfortable.", "I like these jeans because it is comfortable."],
+  subj_l3_5: ["Travelling alone it can be dangerous.", "Travel alone can be dangerous."],
+  order_l3_0: ["Usually people prefer to travel in summer.", "People usually prefers to travel in summer."],
+  order_l3_1: ["Always I went to the beach in the morning."],
+  order_l3_2: ["You learn better the language if you live there."],
+  order_l3_3: ["Fast fashion pollutes a lot the planet."],
+  order_l3_4: ["Be always careful with your bag."],
+  order_l3_5: ["My sister arrives never late.", "My sister never arrive late."],
+  ques_l3_0: ["It's your first time?", "Is your first time?"],
+  ques_l3_1: ["What time the concert finished?", "What time did the concert finished?"],
+  ques_l3_2: ["How many countries your parents have visited?"],
+  ques_l3_3: ["Why we should follow fashion trends?"],
+  ques_l3_4: ["I don't know where is the station."],
+  ques_l3_5: ["Clothes don't say who are you."],
+  agr_l3_0: ["Our teacher always give us homework."],
+  agr_l3_1: ["People is obsessed with social media.", "The people are obsessed with social media."],
+  agr_l3_2: ["There is people who think that it is dangerous."],
+  agr_l3_3: ["The train don't stop in Burgos.", "The train doesn't stops in Burgos."],
+  agr_l3_4: ["Everybody want to be different."],
+  agr_l3_5: ["It have been snowing since five o'clock."],
+  pron_l3_0: ["I don't care what people say about they."],
+  pron_l3_1: ["I bought these jeans and I love it."],
+  pron_l3_2: ["Teenagers want to be they."],
+  pron_l3_3: ["Everyone can wear what he wants."],
+  pron_l3_4: ["My friends and me went to the airport."],
+  pron_l3_5: ["The clothes are cheap but it breaks easily."],
+  poss_l3_0: ["You have to be happy with you style."],
+  poss_l3_1: ["People worry about his clothes."],
+  poss_l3_2: ["Is an incredible experience."],
+  poss_l3_3: ["Every decade had is own style."],
+  poss_l3_4: ["I found old clothes in my parents room of."],
+  poss_l3_5: ["We arrived at Zaragoza's airport.", "We arrived to Zaragoza airport."],
+  art_l3_0: ["The teenagers follow fashion trends."],
+  art_l3_1: ["The people want to be different."],
+  art_l3_2: ["The money is the biggest problem."],
+  art_l3_3: ["In the 2026 baggy jeans are in fashion."],
+  art_l3_4: ["She has an unique style."],
+  art_l3_5: ["There is other good reason."],
+  nouns_l3_0: ["A lot of famous persons wear designer clothes.", "A lots of famous people wear designer clothes."],
+  nouns_l3_1: ["There are too much people on the beach."],
+  nouns_l3_2: ["I don't have many money."],
+  nouns_l3_3: ["Womans wore big hats."],
+  nouns_l3_4: ["I like fashions trends."],
+  nouns_l3_5: ["There are so much places to visit."],
+  adj_l3_0: ["There are differents opinions."],
+  adj_l3_1: ["One ticket is more cheap than four tickets.", "One ticket is cheaper that four tickets."],
+  adj_l3_2: ["Be carefully with your luggage."],
+  adj_l3_3: ["Cheap clothes break easy."],
+  adj_l3_4: ["A lot of people have scared of flying."],
+  adj_l3_5: ["Clothes were worst than now."],
+  ing_l3_0: ["Travel alone is cheaper."],
+  ing_l3_1: ["People prefer buy clothes online."],
+  ing_l3_2: ["I recommend you to visit Paris.", "I recommend visit Paris."],
+  ing_l3_3: ["I am used to wear hoodies."],
+  ing_l3_4: ["Thanks for read."],
+  ing_l3_5: ["Before buy, think if you need it."],
+  master_l3_0: ["Is important to book in advance."],
+  master_l3_1: ["The people want to follow fashion trends."],
+  master_l3_2: ["How many countries you have visited?"],
+  master_l3_3: ["My brother wears always jeans.", "My brother always wear jeans."],
+  master_l3_4: ["There is a lot of people who travel alone."],
+  master_l3_5: ["I love these trousers; it is very comfortable."],
+  master_l3_6: ["Travel alone is more difficult than travelling with friends."],
+  master_l3_7: ["I don't know who are you."],
+  master_l3_8: ["Every city has it's own style."],
+  master_l3_9: ["I recommend to buy second-hand clothes."]
+};
+for (const q of QS) {
+  for (const s of [q.answers[0]].concat(q.alts || [])) { n++; if (!ok(q, s)) { fails++; console.log("✗ RECHAZA correcta", q.qid, "|", s); } }
+  for (const s of (NEG[q.qid] || [])) { n++; if (ok(q, s)) { fails++; console.log("✗ ACEPTA incorrecta", q.qid, "|", s); } }
+  if (!NEG[q.qid]) console.log("sin negativos:", q.qid);
+}
+console.log(`${n} comprobaciones, ${fails} fallos. Preguntas L3: ${QS.length}`);
+console.log("warnings:", T.warnings.length, T.warnings.slice(0,5));
